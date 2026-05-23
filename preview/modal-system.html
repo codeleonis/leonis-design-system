@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      padding: 20px 24px;
+    }
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .section-label {
+      font-size: 10px;
+      font-weight: var(--weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .trigger-btn {
+      height: 36px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .trigger-btn:hover {
+      background: var(--bg-surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .trigger-btn--danger {
+      background: var(--interactive-danger);
+      border-color: var(--interactive-danger);
+      color: var(--text-inverse);
+    }
+    .trigger-btn--danger:hover {
+      background: var(--interactive-danger-hover);
+    }
+    .trigger-btn--primary {
+      background: var(--interactive-primary);
+      border-color: var(--interactive-primary);
+      color: var(--text-inverse);
+    }
+    .trigger-btn--primary:hover {
+      background: var(--interactive-primary-hover);
+    }
+    .divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 16px 0;
+    }
+    .theme-toggle-bar { position: fixed; top: 8px; right: 8px; z-index: 10; }
+    .theme-btn {
+      background: var(--interactive-secondary-bg);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .theme-btn:hover { background: var(--bg-surface-subtle); color: var(--text-primary); }
+
+    @media (max-width: 767px) {
+      .modal-overlay { align-items: flex-end !important; }
+      .modal-dialog {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 16px 16px 0 0 !important;
+        padding-bottom: 32px !important;
+      }
+    }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="../components/FormSystem.jsx"></script>
+<script type="text/babel" src="../components/ModalSystem.jsx"></script>
+<script type="text/babel">
+
+function ModalPreview() {
+  const [theme, setTheme] = React.useState('light');
+
+  // Modal states
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
+  const [confirmLoadingOpen, setConfirmLoadingOpen] = React.useState(false);
+  const [confirmErrorOpen, setConfirmErrorOpen] = React.useState(false);
+  const [typeConfirmOpen, setTypeConfirmOpen] = React.useState(false);
+  const [formOpen, setFormOpen] = React.useState(false);
+  const [formLgOpen, setFormLgOpen] = React.useState(false);
+
+  // Form modal state
+  const [memberEmail, setMemberEmail] = React.useState('');
+  const [memberRole, setMemberRole] = React.useState('DEVELOPER');
+  const [svcName, setSvcName] = React.useState('');
+  const [svcType, setSvcType] = React.useState('');
+  const [svcDesc, setSvcDesc] = React.useState('');
+  const [svcLang, setSvcLang] = React.useState('');
+
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    setTheme(next);
+  };
+
+  return (
+    <div>
+      <div className="theme-toggle-bar">
+        <button className="theme-btn" onClick={toggleTheme}>
+          {theme === 'light' ? '● Dark' : '○ Light'}
+        </button>
+      </div>
+
+      {/* Confirm Modals */}
+      <div className="section-label">ConfirmModal</div>
+      <div className="demo-row">
+        <button className="trigger-btn trigger-btn--danger" onClick={() => setConfirmOpen(true)}>
+          Delete Environment
+        </button>
+        <button className="trigger-btn" onClick={() => setConfirmLoadingOpen(true)}>
+          Confirm (Loading)
+        </button>
+        <button className="trigger-btn" onClick={() => setConfirmErrorOpen(true)}>
+          Confirm (Error)
+        </button>
+      </div>
+
+      <div className="divider"></div>
+
+      {/* Type-to-Confirm */}
+      <div className="section-label">TypeToConfirmModal</div>
+      <div className="demo-row">
+        <button className="trigger-btn trigger-btn--danger" onClick={() => setTypeConfirmOpen(true)}>
+          Destroy Environment
+        </button>
+      </div>
+
+      <div className="divider"></div>
+
+      {/* Form Modals */}
+      <div className="section-label">FormModal</div>
+      <div className="demo-row">
+        <button className="trigger-btn trigger-btn--primary" onClick={() => setFormOpen(true)}>
+          Add Team Member (md)
+        </button>
+        <button className="trigger-btn trigger-btn--primary" onClick={() => setFormLgOpen(true)}>
+          Create Service (lg)
+        </button>
+      </div>
+
+      {/* === MODAL INSTANCES === */}
+
+      {/* Basic Confirm */}
+      <ConfirmModal
+        open={confirmOpen}
+        title="Delete Environment"
+        body={'Are you sure you want to delete the environment "staging-us-east-1"? This action cannot be undone. All associated resources will be permanently removed.'}
+        confirmLabel="Delete Environment"
+        variant="danger"
+        onConfirm={() => setConfirmOpen(false)}
+        onClose={() => setConfirmOpen(false)}
+      />
+
+      {/* Confirm with Loading */}
+      <ConfirmModal
+        open={confirmLoadingOpen}
+        title="Remove Team Member"
+        body="Are you sure you want to remove john.doe@leonis.io from Team Alpha? They will lose access to all team resources."
+        confirmLabel="Remove Member"
+        variant="danger"
+        loading={true}
+        onConfirm={() => {}}
+        onClose={() => setConfirmLoadingOpen(false)}
+      />
+
+      {/* Confirm with Error */}
+      <ConfirmModal
+        open={confirmErrorOpen}
+        title="Revoke Permission"
+        body="This will revoke the deploy:production permission from the CI/CD pipeline. Deployments will fail until re-granted."
+        confirmLabel="Revoke Permission"
+        variant="danger"
+        error="Failed to revoke permission: resource is currently locked by another operation."
+        onConfirm={() => {}}
+        onClose={() => setConfirmErrorOpen(false)}
+      />
+
+      {/* Type to Confirm */}
+      <TypeToConfirmModal
+        open={typeConfirmOpen}
+        title="Destroy Environment"
+        body={'You are about to permanently destroy the production environment "prod-us-west-2" and ALL associated resources. This action is irreversible.'}
+        confirmLabel="Destroy Environment"
+        confirmPhrase="DESTROY"
+        onConfirm={() => setTypeConfirmOpen(false)}
+        onClose={() => setTypeConfirmOpen(false)}
+      />
+
+      {/* Form Modal — md */}
+      <FormModal
+        open={formOpen}
+        title="Add Team Member"
+        size="md"
+        submitLabel="Add Member"
+        onSubmit={() => setFormOpen(false)}
+        onClose={() => setFormOpen(false)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <TextInput
+            name="member-email"
+            label="Email Address"
+            value={memberEmail}
+            onChange={setMemberEmail}
+            placeholder="user@example.com"
+            required
+          />
+          <RadioGroup
+            name="member-role"
+            label="Role"
+            value={memberRole}
+            onChange={setMemberRole}
+            variant="card"
+            options={[
+              { value: 'DEVELOPER', label: 'Developer' },
+              { value: 'MANAGER', label: 'Manager' },
+              { value: 'ADMIN', label: 'Admin' },
+            ]}
+          />
+        </div>
+      </FormModal>
+
+      {/* Form Modal — lg */}
+      <FormModal
+        open={formLgOpen}
+        title="Create New Service"
+        size="lg"
+        submitLabel="Create Service"
+        onSubmit={() => setFormLgOpen(false)}
+        onClose={() => setFormLgOpen(false)}
+      >
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <TextInput
+            name="svc-name"
+            label="Service Name"
+            value={svcName}
+            onChange={setSvcName}
+            placeholder="payment-api"
+            helperText="Lowercase letters, numbers, hyphens"
+            required
+          />
+          <SelectDropdown
+            name="svc-type"
+            label="Service Type"
+            value={svcType}
+            onChange={setSvcType}
+            placeholder="Select type..."
+            required
+            options={[
+              { value: 'REST_API', label: 'REST API' },
+              { value: 'FRONTEND', label: 'Frontend' },
+              { value: 'WORKER', label: 'Worker' },
+            ]}
+          />
+          <SelectDropdown
+            name="svc-lang"
+            label="Language"
+            value={svcLang}
+            onChange={setSvcLang}
+            placeholder="Select language..."
+            options={[
+              { value: 'GO', label: 'Go' },
+              { value: 'PYTHON', label: 'Python' },
+              { value: 'TYPESCRIPT', label: 'TypeScript' },
+            ]}
+          />
+          <div></div>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <Textarea
+              name="svc-desc"
+              label="Description"
+              value={svcDesc}
+              onChange={setSvcDesc}
+              placeholder="Describe the service purpose..."
+              maxLength={500}
+              showCount
+            />
+          </div>
+        </div>
+      </FormModal>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<ModalPreview />);
+</script>
+</body>
+</html>

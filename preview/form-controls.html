@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      padding: 20px 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .section-label {
+      font-size: 10px;
+      font-weight: var(--weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 16px 0;
+    }
+    .theme-toggle-bar { position: fixed; top: 8px; right: 8px; z-index: 10; }
+    .theme-btn {
+      background: var(--interactive-secondary-bg);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .theme-btn:hover { background: var(--bg-surface-subtle); color: var(--text-primary); }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="../components/FormSystem.jsx"></script>
+<script type="text/babel">
+
+function FormControlsPreview() {
+  const [theme, setTheme] = React.useState('light');
+  const [increment, setIncrement] = React.useState('MINOR');
+  const [provider, setProvider] = React.useState('GCP');
+  const [envType, setEnvType] = React.useState('TEST');
+  const [svcType, setSvcType] = React.useState('REST_API');
+  const [file, setFile] = React.useState(null);
+
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    setTheme(next);
+  };
+
+  return (
+    <div>
+      <div className="theme-toggle-bar">
+        <button className="theme-btn" onClick={toggleTheme}>
+          {theme === 'light' ? '● Dark' : '○ Light'}
+        </button>
+      </div>
+
+      {/* Segmented Controls */}
+      <div className="section-label">Segmented Control</div>
+      <div className="row" style={{ marginBottom: '16px' }}>
+        <SegmentedControl
+          name="increment"
+          value={increment}
+          onChange={setIncrement}
+          options={[
+            { value: 'MAJOR', label: 'Major' },
+            { value: 'MINOR', label: 'Minor' },
+            { value: 'PATCH', label: 'Patch' },
+          ]}
+        />
+        <SegmentedControl
+          name="cloud"
+          value={provider}
+          onChange={setProvider}
+          options={[
+            { value: 'GCP', label: 'GCP' },
+            { value: 'AWS', label: 'AWS' },
+          ]}
+        />
+        <SegmentedControl
+          name="envType"
+          value={envType}
+          onChange={setEnvType}
+          options={[
+            { value: 'TEST', label: 'Test' },
+            { value: 'PRODUCTION', label: 'Production' },
+          ]}
+        />
+      </div>
+
+      <div className="divider"></div>
+
+      {/* Radio Groups */}
+      <div className="grid">
+        <div>
+          <div className="section-label">Radio Group — Vertical</div>
+          <RadioGroup
+            name="scope"
+            label="Permission Scope"
+            value="team"
+            onChange={() => {}}
+            options={[
+              { value: 'global', label: 'Global', description: 'Applies to all teams' },
+              { value: 'team', label: 'Team-Scoped', description: 'Applies to selected team' },
+              { value: 'app', label: 'Application-Scoped', description: 'Applies to selected app' },
+            ]}
+          />
+        </div>
+        <div>
+          <div className="section-label">Radio Group — Card Variant</div>
+          <RadioGroup
+            name="service-type"
+            label="Service Type"
+            value={svcType}
+            onChange={setSvcType}
+            variant="card"
+            options={[
+              { value: 'REST_API', label: 'REST API' },
+              { value: 'FRONTEND', label: 'Frontend' },
+              { value: 'WORKER', label: 'Worker' },
+            ]}
+          />
+        </div>
+      </div>
+
+      <div className="divider"></div>
+
+      {/* File Dropzone + Buttons + Error Banner */}
+      <div className="grid">
+        <div>
+          <div className="section-label">File Dropzone</div>
+          <FileDropzone
+            name="artifact"
+            label="Upload Artifact"
+            accept=".jar,.zip,.tar.gz"
+            value={file}
+            onChange={setFile}
+          />
+        </div>
+        <div>
+          <div className="section-label">Submit Buttons + Error Banner</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="row">
+              <SubmitButton label="Create Service" />
+              <SubmitButton label="Processing..." loading />
+            </div>
+            <div className="row">
+              <SubmitButton label="Delete Service" variant="danger" />
+              <SubmitButton label="Create" disabled />
+            </div>
+            <FormErrorBanner
+              message="Failed to create service. Please try again."
+              onDismiss={() => {}}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<FormControlsPreview />);
+</script>
+</body>
+</html>

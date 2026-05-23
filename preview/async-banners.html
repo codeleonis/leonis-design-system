@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-sans); background: var(--bg-page); color: var(--text-primary); padding: 20px 24px; }
+    .section-label { font-size: 10px; font-weight: var(--weight-semibold); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 8px; }
+    .spacer { margin-bottom: 16px; }
+    .theme-toggle-bar { position: fixed; top: 8px; right: 8px; z-index: 10; }
+    .theme-btn { background: var(--interactive-secondary-bg); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 4px 10px; font-size: 12px; font-family: var(--font-sans); color: var(--text-secondary); cursor: pointer; }
+    .theme-btn:hover { background: var(--bg-surface-subtle); color: var(--text-primary); }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="../components/AsyncFeedback.jsx"></script>
+<script type="text/babel">
+
+function BannerPreview() {
+  const [theme, setTheme] = React.useState('light');
+  const toggle = () => { const n = theme === 'light' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', n); setTheme(n); };
+
+  return (
+    <div>
+      <div className="theme-toggle-bar">
+        <button className="theme-btn" onClick={toggle}>{theme === 'light' ? '● Dark' : '○ Light'}</button>
+      </div>
+
+      <div className="section-label">Info Banner</div>
+      <AsyncOperationBanner
+        type="info"
+        message="Service is being provisioned. This may take a few minutes."
+      />
+
+      <div className="spacer"></div>
+
+      <AsyncOperationBanner
+        type="info"
+        message="Environment created. Cloud provisioning in progress."
+      />
+
+      <div className="spacer"></div>
+
+      <div className="section-label">Warning Banner</div>
+      <AsyncOperationBanner
+        type="warning"
+        message="Environment is being destroyed. Resources will be removed permanently."
+      />
+
+      <div className="spacer"></div>
+
+      <AsyncOperationBanner
+        type="warning"
+        message="Cloud resource is degraded. Some features may be unavailable."
+      />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<BannerPreview />);
+</script>
+</body>
+</html>

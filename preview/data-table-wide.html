@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    @keyframes badge-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .leonis-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: var(--radius-full); font-family: var(--font-sans);
+      font-weight: var(--weight-medium); white-space: nowrap; vertical-align: middle; line-height: 1;
+    }
+    .leonis-badge--md { font-size: 12px; padding: 4px 8px; }
+    .leonis-badge--sm { font-size: 11px; padding: 2px 6px; gap: 4px; }
+    .leonis-badge__dot { flex-shrink: 0; border-radius: 50%; }
+    .leonis-badge--md .leonis-badge__dot { width: 8px; height: 8px; }
+    .leonis-badge--sm .leonis-badge__dot { width: 6px; height: 6px; }
+    .leonis-badge__dot--pulse { animation: badge-pulse 1.5s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .leonis-badge__dot--pulse { animation: none; } }
+
+    .leonis-badge--success { background: var(--status-success-bg); color: var(--status-success-text); }
+    .leonis-badge--success .leonis-badge__dot { background: var(--status-success-dot); }
+    .leonis-badge--info { background: var(--status-info-bg); color: var(--status-info-text); }
+    .leonis-badge--info .leonis-badge__dot { background: var(--status-info-dot); }
+    .leonis-badge--warning { background: var(--status-warning-bg); color: var(--status-warning-text); }
+    .leonis-badge--warning .leonis-badge__dot { background: var(--status-warning-dot); }
+    .leonis-badge--danger { background: var(--status-danger-bg); color: var(--status-danger-text); }
+    .leonis-badge--danger .leonis-badge__dot { background: var(--status-danger-dot); }
+    .leonis-badge--neutral { background: var(--status-neutral-bg); color: var(--status-neutral-text); }
+    .leonis-badge--neutral .leonis-badge__dot { background: var(--status-neutral-dot); }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-sans); background: var(--bg-page); color: var(--text-primary); padding: 20px 24px; }
+    .theme-toggle-bar { position: fixed; top: 8px; right: 8px; z-index: 10; }
+    .theme-btn { background: var(--interactive-secondary-bg); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 4px 10px; font-size: 12px; font-family: var(--font-sans); color: var(--text-secondary); cursor: pointer; }
+    .theme-btn:hover { background: var(--bg-surface-subtle); color: var(--text-primary); }
+
+    .name-link { color: var(--text-link); font-weight: 500; text-decoration: none; cursor: pointer; }
+    .name-link:hover { color: var(--text-link-hover); text-decoration: underline; }
+    .mono { font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary); }
+    .muted { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+
+    .env-chip {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: var(--radius-full);
+      font-size: 11px; font-weight: 500; white-space: nowrap;
+    }
+    .env-chip--prod {
+      background: var(--chip-production-bg); color: var(--chip-production-text);
+      border: 1px solid var(--chip-production-border);
+    }
+    .env-chip--test {
+      background: var(--chip-test-bg); color: var(--chip-test-text);
+      border: 1px solid var(--chip-test-border);
+    }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="../components/StatusBadge.jsx"></script>
+<script type="text/babel" src="../components/DataTable.jsx"></script>
+<script type="text/babel">
+
+const DEPLOYMENTS = [
+  { id: '1', service: 'payment-api', version: 'v2.14.3', environment: 'prod-us-west-2', envType: 'prod', status: 'ACTIVE', provider: 'GCP', region: 'us-west-2', replicas: '3/3', cpu: '120m', memory: '256Mi', deployedBy: 'ci-pipeline', deployedAt: '2 hours ago', duration: '45s', commitSha: 'a1b2c3d' },
+  { id: '2', service: 'auth-service', version: 'v1.8.0', environment: 'staging-eu', envType: 'test', status: 'BUILDING', provider: 'AWS', region: 'eu-west-1', replicas: '2/2', cpu: '80m', memory: '128Mi', deployedBy: 'maria.garcia', deployedAt: '5 min ago', duration: '—', commitSha: 'e4f5g6h' },
+  { id: '3', service: 'dashboard-ui', version: 'v3.2.1', environment: 'prod-us-east-1', envType: 'prod', status: 'ACTIVE', provider: 'GCP', region: 'us-east-1', replicas: '4/4', cpu: '200m', memory: '512Mi', deployedBy: 'ci-pipeline', deployedAt: '1 day ago', duration: '1m 12s', commitSha: 'i7j8k9l' },
+  { id: '4', service: 'email-worker', version: 'v1.0.5', environment: 'staging-us', envType: 'test', status: 'FAILED', provider: 'AWS', region: 'us-east-1', replicas: '0/2', cpu: '—', memory: '—', deployedBy: 'juan.dev', deployedAt: '12 min ago', duration: '2m 03s', commitSha: 'm0n1o2p' },
+  { id: '5', service: 'ml-predictor', version: 'v0.9.0-beta', environment: 'prod-us-west-2', envType: 'prod', status: 'DEGRADED', provider: 'GCP', region: 'us-west-2', replicas: '1/3', cpu: '450m', memory: '1Gi', deployedBy: 'ci-pipeline', deployedAt: '3 hours ago', duration: '2m 30s', commitSha: 'q3r4s5t' },
+  { id: '6', service: 'notification-svc', version: 'v2.1.0', environment: 'prod-eu-west-1', envType: 'prod', status: 'ACTIVE', provider: 'AWS', region: 'eu-west-1', replicas: '2/2', cpu: '60m', memory: '128Mi', deployedBy: 'anna.ops', deployedAt: '6 hours ago', duration: '38s', commitSha: 'u6v7w8x' },
+];
+
+const columns = [
+  {
+    key: 'service', header: 'Service', width: '140px',
+    render: (r) => React.createElement('span', { className: 'name-link' }, r.service),
+  },
+  {
+    key: 'version', header: 'Version', width: '110px',
+    render: (r) => React.createElement('span', { className: 'mono' }, r.version),
+  },
+  {
+    key: 'environment', header: 'Environment', width: '150px',
+    render: (r) => React.createElement('span', { className: 'mono' }, r.environment),
+  },
+  {
+    key: 'envType', header: 'Env Type', width: '100px',
+    render: (r) => React.createElement('span', {
+      className: r.envType === 'prod' ? 'env-chip env-chip--prod' : 'env-chip env-chip--test',
+    }, r.envType === 'prod' ? 'Production' : 'Test'),
+  },
+  {
+    key: 'status', header: 'Status', width: '120px',
+    render: (r) => React.createElement(StatusBadge, { status: r.status, size: 'sm' }),
+  },
+  {
+    key: 'provider', header: 'Provider', width: '80px',
+    render: (r) => r.provider,
+  },
+  {
+    key: 'region', header: 'Region', width: '110px',
+    render: (r) => React.createElement('span', { className: 'mono' }, r.region),
+  },
+  {
+    key: 'replicas', header: 'Replicas', width: '80px',
+    render: (r) => React.createElement('span', { className: 'mono' }, r.replicas),
+  },
+  {
+    key: 'cpu', header: 'CPU', width: '70px',
+    render: (r) => React.createElement('span', { className: 'mono' }, r.cpu),
+  },
+  {
+    key: 'memory', header: 'Memory', width: '80px',
+    render: (r) => React.createElement('span', { className: 'mono' }, r.memory),
+  },
+  {
+    key: 'deployedBy', header: 'Deployed By', width: '120px',
+    render: (r) => r.deployedBy,
+  },
+  {
+    key: 'deployedAt', header: 'Deployed', width: '100px',
+    render: (r) => React.createElement('span', { className: 'muted' }, r.deployedAt),
+  },
+  {
+    key: 'duration', header: 'Duration', width: '80px',
+    render: (r) => React.createElement('span', { className: 'muted' }, r.duration),
+  },
+  {
+    key: 'commitSha', header: 'Commit', width: '90px',
+    render: (r) => React.createElement('span', { className: 'mono' }, r.commitSha),
+  },
+  {
+    key: 'actions', header: '', width: '56px',
+    render: (r) => React.createElement(ThreeDotMenu, {
+      items: [
+        { label: 'View logs', onClick: () => {} },
+        { label: 'Rollback', onClick: () => {} },
+        { separator: true },
+        { label: 'Destroy', danger: true, onClick: () => {} },
+      ],
+    }),
+  },
+];
+
+function Preview() {
+  const [theme, setTheme] = React.useState('light');
+  const toggle = () => {
+    const n = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', n);
+    setTheme(n);
+  };
+
+  return (
+    <div>
+      <div className="theme-toggle-bar">
+        <button className="theme-btn" onClick={toggle}>{theme === 'light' ? '● Dark' : '○ Light'}</button>
+      </div>
+      <DataTable
+        caption="Deployments — wide table with horizontal scroll"
+        columns={columns}
+        rows={DEPLOYMENTS}
+        onRowClick={() => {}}
+      />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Preview />);
+</script>
+</body>
+</html>

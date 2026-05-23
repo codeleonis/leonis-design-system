@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-sans); background: #0D1117; padding: 0; display: flex; }
+    .sidebar-wrap { height: 100vh; width: 240px; flex-shrink: 0; }
+    .role-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 24px;
+    }
+    .role-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 4px;
+    }
+    .role-btn {
+      width: 140px;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .role-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.9);
+      border-color: rgba(255,255,255,0.2);
+    }
+    .role-btn--active {
+      background: var(--interactive-primary) !important;
+      color: #fff !important;
+      border-color: var(--interactive-primary) !important;
+    }
+    .role-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="../components/Navigation.jsx"></script>
+<script type="text/babel">
+
+const ROLES = [
+  { role: 'ADMIN',     user: 'admin.user',   color: '#FCA5A5' },
+  { role: 'MANAGER',   user: 'team.manager', color: '#FCD34D' },
+  { role: 'DEVELOPER', user: 'dev.smith',    color: '#93C5FD' },
+  { role: 'VIEWER',    user: 'viewer.only',  color: '#D1D5DB' },
+];
+
+function SidebarPreview() {
+  const [path, setPath] = React.useState('/applications');
+  const [roleIdx, setRoleIdx] = React.useState(0);
+  const [theme, setTheme] = React.useState('light');
+
+  const current = ROLES[roleIdx];
+
+  const toggleTheme = () => {
+    const n = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', n);
+    setTheme(n);
+  };
+
+  return (
+    <div style={{ display: 'flex', height: '100vh' }}>
+      <div className="sidebar-wrap">
+        <Sidebar
+          currentPath={path}
+          currentUser={{ username: current.user, role: current.role }}
+          onNavigate={setPath}
+          onLogout={() => {}}
+        />
+      </div>
+      <div className="role-panel">
+        <button
+          className="role-btn"
+          onClick={toggleTheme}
+          style={{ marginBottom: '12px', justifyContent: 'center' }}
+        >
+          {theme === 'light' ? '● Dark' : '○ Light'}
+        </button>
+        <div className="role-label">Switch role</div>
+        {ROLES.map((r, i) => (
+          <button
+            key={r.role}
+            className={`role-btn ${i === roleIdx ? 'role-btn--active' : ''}`}
+            onClick={() => { setRoleIdx(i); setPath('/applications'); }}
+          >
+            <span className="role-dot" style={{ background: r.color }}></span>
+            {r.role}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<SidebarPreview />);
+</script>
+</body>
+</html>

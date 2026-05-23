@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    /* =========================================================
+       StatusBadge Component Styles
+       ========================================================= */
+
+    .leonis-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: var(--radius-full);
+      font-family: var(--font-sans);
+      font-weight: var(--weight-medium);
+      white-space: nowrap;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    /* Sizes */
+    .leonis-badge--md {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+    .leonis-badge--sm {
+      font-size: 11px;
+      padding: 2px 6px;
+      gap: 4px;
+    }
+
+    /* Dot */
+    .leonis-badge__dot {
+      flex-shrink: 0;
+      border-radius: 50%;
+    }
+    .leonis-badge--md .leonis-badge__dot {
+      width: 8px;
+      height: 8px;
+    }
+    .leonis-badge--sm .leonis-badge__dot {
+      width: 6px;
+      height: 6px;
+    }
+
+    /* Pulse animation for in-progress states */
+    @keyframes badge-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    .leonis-badge__dot--pulse {
+      animation: badge-pulse 1.5s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .leonis-badge__dot--pulse {
+        animation: none;
+        opacity: 1;
+      }
+    }
+
+    /* — Color schemes — */
+
+    /* Success */
+    .leonis-badge--success {
+      background: var(--status-success-bg);
+      color: var(--status-success-text);
+    }
+    .leonis-badge--success .leonis-badge__dot {
+      background: var(--status-success-dot);
+    }
+
+    /* Info */
+    .leonis-badge--info {
+      background: var(--status-info-bg);
+      color: var(--status-info-text);
+    }
+    .leonis-badge--info .leonis-badge__dot {
+      background: var(--status-info-dot);
+    }
+
+    /* Warning */
+    .leonis-badge--warning {
+      background: var(--status-warning-bg);
+      color: var(--status-warning-text);
+    }
+    .leonis-badge--warning .leonis-badge__dot {
+      background: var(--status-warning-dot);
+    }
+
+    /* Danger */
+    .leonis-badge--danger {
+      background: var(--status-danger-bg);
+      color: var(--status-danger-text);
+    }
+    .leonis-badge--danger .leonis-badge__dot {
+      background: var(--status-danger-dot);
+    }
+
+    /* Neutral */
+    .leonis-badge--neutral {
+      background: var(--status-neutral-bg);
+      color: var(--status-neutral-text);
+    }
+    .leonis-badge--neutral .leonis-badge__dot {
+      background: var(--status-neutral-dot);
+    }
+
+    /* =========================================================
+       Preview Layout
+       ========================================================= */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      padding: 20px 24px;
+    }
+
+    .section {
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: var(--weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 12px 0;
+    }
+
+    .theme-toggle-bar {
+      position: fixed;
+      top: 8px;
+      right: 8px;
+      z-index: 10;
+    }
+
+    .theme-btn {
+      background: var(--interactive-secondary-bg);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .theme-btn:hover {
+      background: var(--bg-surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel" src="../components/StatusBadge.jsx"></script>
+<script type="text/babel">
+
+function StatusBadgePreview() {
+  const [theme, setTheme] = React.useState(
+    document.documentElement.getAttribute('data-theme') || 'light'
+  );
+
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    setTheme(next);
+  };
+
+  const successStatuses   = ['ACTIVE', 'SUCCESS', 'READY', 'STABLE'];
+  const infoStatuses      = ['RUNNING', 'BUILDING', 'PROVISIONING'];
+  const warningStatuses   = ['BETA', 'MAINTAINED', 'DEGRADED'];
+  const dangerStatuses    = ['FAILED', 'DEPRECATED', 'DESTROYED', 'DESTROYING'];
+  const neutralStatuses   = ['INACTIVE', 'PENDING', 'DETACHED', 'ARCHIVED', 'ROLLED_BACK'];
+
+  return (
+    <div>
+      <div className="theme-toggle-bar">
+        <button className="theme-btn" onClick={toggleTheme}>
+          {theme === 'light' ? '● Dark' : '○ Light'}
+        </button>
+      </div>
+
+      {/* Size: md (default) */}
+      <div className="section">
+        <div className="section-label">Success</div>
+        <div className="badge-row">
+          {successStatuses.map(s => <StatusBadge key={s} status={s} />)}
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">In Progress</div>
+        <div className="badge-row">
+          {infoStatuses.map(s => <StatusBadge key={s} status={s} />)}
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">Warning</div>
+        <div className="badge-row">
+          {warningStatuses.map(s => <StatusBadge key={s} status={s} />)}
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">Danger</div>
+        <div className="badge-row">
+          {dangerStatuses.map(s => <StatusBadge key={s} status={s} />)}
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">Neutral</div>
+        <div className="badge-row">
+          {neutralStatuses.map(s => <StatusBadge key={s} status={s} />)}
+        </div>
+      </div>
+
+      <div className="divider"></div>
+
+      {/* Size: sm */}
+      <div className="section">
+        <div className="section-label">Small variant</div>
+        <div className="badge-row">
+          <StatusBadge status="ACTIVE" size="sm" />
+          <StatusBadge status="RUNNING" size="sm" />
+          <StatusBadge status="DEGRADED" size="sm" />
+          <StatusBadge status="FAILED" size="sm" />
+          <StatusBadge status="PENDING" size="sm" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<StatusBadgePreview />);
+</script>
+
+</body>
+</html>

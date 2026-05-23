@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    @keyframes badge-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .leonis-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: var(--radius-full); font-family: var(--font-sans);
+      font-weight: var(--weight-medium); white-space: nowrap; vertical-align: middle; line-height: 1;
+    }
+    .leonis-badge--md { font-size: 12px; padding: 4px 8px; }
+    .leonis-badge--sm { font-size: 11px; padding: 2px 6px; gap: 4px; }
+    .leonis-badge__dot { flex-shrink: 0; border-radius: 50%; }
+    .leonis-badge--md .leonis-badge__dot { width: 8px; height: 8px; }
+    .leonis-badge--sm .leonis-badge__dot { width: 6px; height: 6px; }
+    .leonis-badge__dot--pulse { animation: badge-pulse 1.5s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .leonis-badge__dot--pulse { animation: none; } }
+
+    .leonis-badge--success { background: var(--status-success-bg); color: var(--status-success-text); }
+    .leonis-badge--success .leonis-badge__dot { background: var(--status-success-dot); }
+    .leonis-badge--info { background: var(--status-info-bg); color: var(--status-info-text); }
+    .leonis-badge--info .leonis-badge__dot { background: var(--status-info-dot); }
+    .leonis-badge--warning { background: var(--status-warning-bg); color: var(--status-warning-text); }
+    .leonis-badge--warning .leonis-badge__dot { background: var(--status-warning-dot); }
+    .leonis-badge--danger { background: var(--status-danger-bg); color: var(--status-danger-text); }
+    .leonis-badge--danger .leonis-badge__dot { background: var(--status-danger-dot); }
+    .leonis-badge--neutral { background: var(--status-neutral-bg); color: var(--status-neutral-text); }
+    .leonis-badge--neutral .leonis-badge__dot { background: var(--status-neutral-dot); }
+
+    .skeleton-bar {
+      background: linear-gradient(90deg, var(--skeleton-from) 25%, var(--skeleton-via) 50%, var(--skeleton-to) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      padding: 20px 24px;
+    }
+    .section-label {
+      font-size: 10px; font-weight: var(--weight-semibold);
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-muted); margin-bottom: 8px;
+    }
+    .theme-toggle-bar { position: fixed; top: 8px; right: 8px; z-index: 10; }
+    .theme-btn {
+      background: var(--interactive-secondary-bg);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 4px 10px; font-size: 12px;
+      font-family: var(--font-sans);
+      color: var(--text-secondary); cursor: pointer;
+    }
+    .theme-btn:hover { background: var(--bg-surface-subtle); color: var(--text-primary); }
+
+    .name-link {
+      color: var(--text-link); font-weight: 500;
+      text-decoration: none; cursor: pointer;
+    }
+    .name-link:hover { color: var(--text-link-hover); text-decoration: underline; }
+    .mono { font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary); }
+    .muted { font-size: 13px; color: var(--text-muted); }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="../components/StatusBadge.jsx"></script>
+<script type="text/babel" src="../components/DataTable.jsx"></script>
+<script type="text/babel">
+
+const SERVICES = [
+  { id: '1', name: 'payment-api', type: 'REST API', language: 'Go', status: 'ACTIVE', updated: '2 hours ago' },
+  { id: '2', name: 'auth-service', type: 'REST API', language: 'TypeScript', status: 'BUILDING', updated: '5 min ago' },
+  { id: '3', name: 'dashboard-ui', type: 'Frontend', language: 'TypeScript', status: 'ACTIVE', updated: '1 day ago' },
+  { id: '4', name: 'email-worker', type: 'Worker', language: 'Python', status: 'DEGRADED', updated: '12 min ago' },
+  { id: '5', name: 'legacy-gateway', type: 'REST API', language: 'Go', status: 'DEPRECATED', updated: '3 months ago' },
+];
+
+const columns = [
+  {
+    key: 'name',
+    header: 'Service',
+    render: (row) => React.createElement('span', { className: 'name-link' }, row.name),
+  },
+  {
+    key: 'type',
+    header: 'Type',
+    render: (row) => React.createElement('span', { className: 'mono' }, row.type),
+  },
+  {
+    key: 'language',
+    header: 'Language',
+    render: (row) => row.language,
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    render: (row) => React.createElement(StatusBadge, { status: row.status, size: 'sm' }),
+  },
+  {
+    key: 'updated',
+    header: 'Updated',
+    render: (row) => React.createElement('span', { className: 'muted' }, row.updated),
+  },
+  {
+    key: 'actions',
+    header: '',
+    width: '56px',
+    render: (row) => React.createElement(ThreeDotMenu, {
+      items: [
+        { label: 'View details', onClick: () => {} },
+        { label: 'Edit service', onClick: () => {} },
+        { separator: true },
+        { label: 'Delete service', danger: true, onClick: () => {} },
+      ],
+    }),
+  },
+];
+
+function DataTablePopulatedPreview() {
+  const [theme, setTheme] = React.useState('light');
+
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    setTheme(next);
+  };
+
+  return (
+    <div>
+      <div className="theme-toggle-bar">
+        <button className="theme-btn" onClick={toggleTheme}>
+          {theme === 'light' ? '● Dark' : '○ Light'}
+        </button>
+      </div>
+
+      <div className="section-label">Services — Populated</div>
+      <DataTable
+        caption="Services list"
+        columns={columns}
+        rows={SERVICES}
+        onRowClick={(row) => {}}
+      />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<DataTablePopulatedPreview />);
+</script>
+</body>
+</html>
